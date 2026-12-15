@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	charm.land/glamour/v2 v2.1.0
-	github.com/charmbracelet/x/ansi v0.11.10
+	github.com/charmbracelet/x/ansi v0.12.0
 	golang.org/x/term v0.49.0
 )
 
