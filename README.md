@@ -97,6 +97,7 @@ Use `--schedule` or `publish --at`, so that creating or updating an email never 
 When you close the editor it lists what changed and asks before saving. Only changed fields are sent.
 
 - To clear a field, leave its value empty. Deleting the line leaves the field as it is.
+- Buttondown's format marker (`<!-- buttondown-editor-mode: ... -->`) is kept out of the file and put back when you save. To change the format, start the body with your own marker.
 - If the email changed on Buttondown while you were editing, nothing is saved.
 - If you decline, or saving fails, your edits stay in a temporary file and `bdown` prints the `emails update` command that applies them.
 - `edit` never schedules or sends, and it needs a terminal. In scripts, use `emails get --body` and `emails update`.

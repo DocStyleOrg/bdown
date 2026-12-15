@@ -198,3 +198,37 @@ func TestRunEditorUsesShellLikeGit(t *testing.T) {
 		t.Errorf("VISUAL should win and its failure be reported: %v", err)
 	}
 }
+
+func TestEditKeepsEditorModeMarkerOutOfFile(t *testing.T) {
+	const email = `{"id":"em_1","status":"draft","subject":"Hello","body":"<!-- buttondown-editor-mode: plaintext -->\n\nBody text."}`
+	f := &fake{reply: func(c call) (int, string) {
+		if c.Method == "PATCH" {
+			return 200, `{"id":"em_1"}`
+		}
+		return 200, email
+	}}
+	var path string
+	edit := func(p string) error {
+		data, _ := os.ReadFile(p)
+		if strings.Contains(string(data), "buttondown-editor-mode") {
+			t.Errorf("marker shown in editor:\n%s", data)
+		}
+		return rewrite(t, &path, "Body text.", "New text.")(p)
+	}
+	code, _, errOut := runEdit(t, f, "", true, edit, "emails", "edit", "em_1", "--yes")
+	if code != 0 {
+		t.Fatalf("code %d: %s", code, errOut)
+	}
+	if got := f.last("PATCH").Body["body"]; got != "<!-- buttondown-editor-mode: plaintext -->\n\nNew text.\n" {
+		t.Errorf("body = %q", got)
+	}
+
+	// An edit that brings its own marker keeps it, without doubling up.
+	edit = rewrite(t, &path, "Body text.", "New text.", "---\n\n", "---\n\n<!-- buttondown-editor-mode: fancy -->\n")
+	if code, _, errOut := runEdit(t, f, "", true, edit, "emails", "edit", "em_1", "--yes"); code != 0 {
+		t.Fatalf("code %d: %s", code, errOut)
+	}
+	if got := f.last("PATCH").Body["body"]; got != "<!-- buttondown-editor-mode: fancy -->\nNew text.\n" {
+		t.Errorf("own marker: body = %q", got)
+	}
+}

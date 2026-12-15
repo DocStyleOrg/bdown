@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"regexp"
 	"runtime"
 	"strings"
 
@@ -112,7 +113,7 @@ To clear a field, leave its value empty; deleting the line keeps it as is.`)
 	if err := a.api().Do(a.ctx, api.Request{Method: "GET", Path: emailPath(id)}, &now); err != nil {
 		return err
 	}
-	if changed, _ := draftChanges(orig, emailDraft(now)); len(changed) > 0 {
+	if changed, _ := draftChanges(orig, emailDraft(now)); len(changed) > 0 || normBody(now.Body) != normBody(orig.Body) {
 		return fmt.Errorf("email %s changed on Buttondown while you were editing; nothing was saved", id)
 	}
 
@@ -134,9 +135,23 @@ To clear a field, leave its value empty; deleting the line keeps it as is.`)
 // draftFields are the front matter keys edit writes, in order.
 var draftFields = []string{"subject", "description", "slug", "canonical_url"}
 
+// editorModeRe matches the marker Buttondown puts at the top of a body to pin
+// its format, e.g. "<!-- buttondown-editor-mode: plaintext -->", with the
+// blank lines after it.
+var editorModeRe = regexp.MustCompile(`\A[ \t]*<!--\s*buttondown-editor-mode:[^>]*-->[ \t]*(?:\r?\n)*`)
+
+// splitEditorMode separates a leading editor-mode marker from the rest of the body.
+func splitEditorMode(body string) (marker, rest string) {
+	m := editorModeRe.FindString(body)
+	return m, body[len(m):]
+}
+
+// emailDraft is what edit shows: the editor-mode marker is kept out of the
+// file and put back on save (see draftChanges).
 func emailDraft(e api.Email) Draft {
+	_, body := splitEditorMode(e.Body)
 	return Draft{
-		Subject: e.Subject, Description: e.Description, Slug: e.Slug, CanonicalURL: e.CanonicalURL, Body: e.Body,
+		Subject: e.Subject, Description: e.Description, Slug: e.Slug, CanonicalURL: e.CanonicalURL, Body: body,
 		has: map[string]bool{"subject": true, "description": true, "slug": true, "canonical_url": true},
 	}
 }
@@ -198,7 +213,14 @@ func draftChanges(orig api.Email, d Draft) (map[string]any, []string) {
 		summary = append(summary, fmt.Sprintf("%s: %q → %q", k, truncate(o.field(k), 60), truncate(d.field(k), 60)))
 	}
 	if normBody(d.Body) != normBody(o.Body) {
-		p["body"] = d.Body
+		body := d.Body
+		// Restore Buttondown's format marker unless the edit brings its own.
+		if marker, _ := splitEditorMode(orig.Body); marker != "" {
+			if own, _ := splitEditorMode(body); own == "" {
+				body = marker + body
+			}
+		}
+		p["body"] = body
 		summary = append(summary, fmt.Sprintf("body: %d → %d lines", lineCount(o.Body), lineCount(d.Body)))
 	}
 	return p, summary
