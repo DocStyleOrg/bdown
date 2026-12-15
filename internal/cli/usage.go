@@ -1,6 +1,6 @@
 package cli
 
-// Version is set at build time with -ldflags "-X github.com/tbjers/bdown/internal/cli.Version=..."
+// Version is set at build time with -ldflags "-X github.com/DocStyleOrg/bdown/internal/cli.Version=..."
 var Version = "dev"
 
 var subUsage = map[string]string{

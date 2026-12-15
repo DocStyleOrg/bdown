@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/tbjers/bdown/internal/api"
+	"github.com/DocStyleOrg/bdown/internal/api"
 )
 
 func subPath(idOrEmail string) string {

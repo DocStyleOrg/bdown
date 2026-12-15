@@ -6,7 +6,7 @@ import (
 	"os"
 	"os/signal"
 
-	"github.com/tbjers/bdown/internal/cli"
+	"github.com/DocStyleOrg/bdown/internal/cli"
 )
 
 func main() {

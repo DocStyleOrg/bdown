@@ -1,9 +1,13 @@
 # bdown
 
+[![CI](https://github.com/DocStyleOrg/bdown/actions/workflows/ci.yml/badge.svg)](https://github.com/DocStyleOrg/bdown/actions/workflows/ci.yml)
+
 A small CLI for managing a [Buttondown](https://buttondown.com) newsletter: emails, subscribers and tags.
 It's a single Go binary that uses only the standard library.
 
 ## Install
+
+You can download a prebuilt binary for Linux, macOS or Windows from [Releases](https://github.com/DocStyleOrg/bdown/releases), or build it with Go:
 
 ```sh
 go install github.com/DocStyleOrg/bdown@latest
@@ -102,3 +106,12 @@ make build    # ./bin/bdown
 ```
 
 Tests run against an `httptest` fake. Nothing calls the real API.
+
+## Releasing
+
+Push a `v*` tag, for example `git tag v0.1.0 && git push origin v0.1.0`.
+GoReleaser then builds the binaries and publishes a GitHub release.
+
+## License
+
+[MIT](LICENSE)

@@ -1,3 +1,3 @@
-module github.com/tbjers/bdown
+module github.com/DocStyleOrg/bdown
 
 go 1.24

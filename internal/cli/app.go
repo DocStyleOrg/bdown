@@ -14,7 +14,7 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/tbjers/bdown/internal/api"
+	"github.com/DocStyleOrg/bdown/internal/api"
 )
 
 const usage = `bdown — manage a Buttondown newsletter from the terminal
