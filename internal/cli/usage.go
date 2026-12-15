@@ -10,6 +10,7 @@ var subUsage = map[string]string{
   get ID                    Show an email (--body for the body only)
   create [FILE.md]          Create a draft (or schedule with --schedule)
   update ID [FILE.md]       Change subject, body, description or slug
+  edit ID                   Edit an email in $VISUAL/$EDITOR, then confirm and save
   test ID --to ADDR         Send a test copy of a draft to specific addresses
   publish ID [--at TIME]    Send to subscribers now or at TIME
   stats ID                  Show analytics for a sent email

@@ -40,6 +40,15 @@ func (f *fake) last(method string) *call {
 
 func run(t *testing.T, f *fake, stdin string, tty bool, args ...string) (int, string, string) {
 	t.Helper()
+	return runEdit(t, f, stdin, tty, nil, args...)
+}
+
+// runEdit is run with a fake editor for emails edit.
+func runEdit(t *testing.T, f *fake, stdin string, tty bool, edit func(path string) error, args ...string) (int, string, string) {
+	t.Helper()
+	if edit == nil {
+		edit = func(string) error { t.Fatal("editor opened unexpectedly"); return nil }
+	}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		c := call{Method: r.Method, Path: r.URL.Path, Query: r.URL.RawQuery, Header: r.Header}
 		_ = json.NewDecoder(r.Body).Decode(&c.Body)
@@ -62,6 +71,7 @@ func run(t *testing.T, f *fake, stdin string, tty bool, args ...string) (int, st
 		Getenv: func(k string) string { return env[k] },
 		IsTTY:  func() bool { return tty },
 		Now:    func() time.Time { return time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC) },
+		Edit:   edit,
 	}
 	code := app.Run(context.Background(), args)
 	return code, out.String(), errb.String()
