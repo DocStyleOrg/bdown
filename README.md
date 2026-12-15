@@ -6,7 +6,7 @@ It's a single Go binary that uses only the standard library.
 ## Install
 
 ```sh
-go install github.com/tbjers/bdown@latest
+go install github.com/DocStyleOrg/bdown@latest
 # or, from this folder:
 make install
 ```
