@@ -3,7 +3,7 @@
 [![CI](https://github.com/DocStyleOrg/bdown/actions/workflows/ci.yml/badge.svg)](https://github.com/DocStyleOrg/bdown/actions/workflows/ci.yml)
 
 A small CLI for managing a [Buttondown](https://buttondown.com) newsletter: emails, subscribers and tags.
-It's a single Go binary that uses only the standard library.
+It's a single Go binary. Its only dependency outside the standard library is [Glamour](https://github.com/charmbracelet/glamour), which renders Markdown in the terminal.
 
 ## Install
 
@@ -16,7 +16,7 @@ brew install docstyleorg/tap/bdown
 You can download a prebuilt binary for Linux, macOS or Windows from [Releases](https://github.com/DocStyleOrg/bdown/releases), or build it with Go:
 
 ```sh
-go install github.com/DocStyleOrg/bdown@latest
+go install github.com/DocStyleOrg/bdown@latest   # needs Go 1.26 or later
 # or, from this folder:
 make install
 ```
@@ -52,7 +52,9 @@ bdown emails test em_123 --to me@example.com     # test send, subscribers don't 
 bdown emails publish em_123 --at "2026-12-20 09:00"   # local time; asks to confirm
 bdown emails publish em_123                      # send now; asks to confirm
 bdown emails stats em_123
+bdown emails get em_123                          # body rendered on a terminal (--raw for Markdown)
 bdown emails get em_123 --body > post.md
+bdown emails preview post.md                     # render a local draft; nothing is sent
 
 # Subscribers
 bdown subs list --type regular --tag beta --csv > subs.csv
@@ -89,6 +91,15 @@ Body in Markdown…
 Recognized keys are `subject` (or `title`), `description`, `slug` and `canonical_url`.
 Flags override front matter. Scheduling is deliberately **not** read from the file.
 Use `--schedule` or `publish --at`, so that creating or updating an email never sends it by accident.
+
+### Rendering
+
+On a terminal, `emails get` renders the body with Glamour. `emails preview FILE.md` renders a local file the same way before you create the email.
+When output goes to a pipe or a file, `get` prints plain Markdown, and `preview` prints plain text without color or escape codes.
+
+- `--raw` prints Markdown even on a terminal. `--body` always prints Markdown.
+- `GLAMOUR_STYLE` picks a style: `dark` (the default), `light`, `dracula`, `tokyo-night`, `pink`, `ascii`, `notty` or a path to a JSON style file.
+- `NO_COLOR` turns colors off.
 
 ## Safety
 

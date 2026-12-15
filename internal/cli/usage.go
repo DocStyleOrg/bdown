@@ -7,7 +7,8 @@ var subUsage = map[string]string{
 	"emails": `bdown emails <subcommand>
 
   list                      List emails (newest first)
-  get ID                    Show an email (--body for the body only)
+  get ID                    Show an email, rendered on a terminal (--raw, --body)
+  preview FILE.md|-         Render a local draft without sending it anywhere
   create [FILE.md]          Create a draft (or schedule with --schedule)
   update ID [FILE.md]       Change subject, body, description or slug
   test ID --to ADDR         Send a test copy of a draft to specific addresses

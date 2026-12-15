@@ -40,6 +40,17 @@ func (f *fake) last(method string) *call {
 
 func run(t *testing.T, f *fake, stdin string, tty bool, args ...string) (int, string, string) {
 	t.Helper()
+	return runOpts(t, f, stdin, tty, opts{}, args...)
+}
+
+// opts adjusts the environment run gives the App.
+type opts struct {
+	env     map[string]string // added to the default environment
+	outTerm bool              // Out is a terminal
+}
+
+func runOpts(t *testing.T, f *fake, stdin string, tty bool, o opts, args ...string) (int, string, string) {
+	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		c := call{Method: r.Method, Path: r.URL.Path, Query: r.URL.RawQuery, Header: r.Header}
 		_ = json.NewDecoder(r.Body).Decode(&c.Body)
@@ -57,11 +68,20 @@ func run(t *testing.T, f *fake, stdin string, tty bool, args ...string) (int, st
 
 	var out, errb bytes.Buffer
 	env := map[string]string{"BUTTONDOWN_API_KEY": "k", "BUTTONDOWN_BASE_URL": srv.URL + "/v1"}
+	for k, v := range o.env {
+		env[k] = v
+	}
 	app := &App{
 		Out: &out, Err: &errb, In: strings.NewReader(stdin),
 		Getenv: func(k string) string { return env[k] },
 		IsTTY:  func() bool { return tty },
 		Now:    func() time.Time { return time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC) },
+		OutTerm: func() (int, bool) {
+			if o.outTerm {
+				return 80, true
+			}
+			return 0, false
+		},
 	}
 	code := app.Run(context.Background(), args)
 	return code, out.String(), errb.String()
