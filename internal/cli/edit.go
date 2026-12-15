@@ -239,8 +239,23 @@ func (a *App) runEditor(path string) error {
 		cmd = exec.Command("sh", "-c", ed+` "$@"`, ed, path)
 	}
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = a.In, a.Out, a.Err
+	// Wrappers such as `op run` pipe stdout and stderr through a filter. A
+	// full-screen editor drawing into that pipe garbles the terminal, so give
+	// it the controlling terminal itself when there is one.
+	if tty, err := openTTY(); err == nil {
+		defer tty.Close()
+		cmd.Stdin, cmd.Stdout, cmd.Stderr = tty, tty, tty
+	}
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("editor %q: %w", ed, err)
 	}
 	return nil
+}
+
+// openTTY opens the controlling terminal. It fails on Windows and without one.
+func openTTY() (*os.File, error) {
+	if runtime.GOOS == "windows" {
+		return nil, errors.New("no /dev/tty on windows")
+	}
+	return os.OpenFile("/dev/tty", os.O_RDWR, 0)
 }
