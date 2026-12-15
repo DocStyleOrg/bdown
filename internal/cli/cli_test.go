@@ -70,7 +70,9 @@ func run(t *testing.T, f *fake, stdin string, tty bool, args ...string) (int, st
 func TestCreateFromFileIsDraft(t *testing.T) {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "post.md")
-	os.WriteFile(file, []byte("---\nsubject: \"Hello: world\"\nslug: hello\nfoo: bar\n---\n\n# Hi\n\nBody text.\n"), 0o644)
+	if err := os.WriteFile(file, []byte("---\nsubject: \"Hello: world\"\nslug: hello\nfoo: bar\n---\n\n# Hi\n\nBody text.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 
 	f := &fake{reply: func(c call) (int, string) {
 		return 201, `{"id":"em_1","status":"draft","subject":"Hello: world"}`

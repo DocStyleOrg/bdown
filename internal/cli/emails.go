@@ -9,7 +9,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/tbjers/bdown/internal/api"
+	"github.com/DocStyleOrg/bdown/internal/api"
 )
 
 func emailPath(id string, suffix ...string) string {
