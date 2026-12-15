@@ -7,6 +7,12 @@ It's a single Go binary that uses only the standard library.
 
 ## Install
 
+With Homebrew (macOS or Linux):
+
+```sh
+brew install docstyleorg/tap/bdown
+```
+
 You can download a prebuilt binary for Linux, macOS or Windows from [Releases](https://github.com/DocStyleOrg/bdown/releases), or build it with Go:
 
 ```sh
