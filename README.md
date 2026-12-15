@@ -27,10 +27,17 @@ make install
 export BUTTONDOWN_API_KEY=...        # https://buttondown.com/keys
 ```
 
-With 1Password, keep the key out of your shell history and environment:
+With 1Password, read the key for each command so it stays out of your shell history and environment:
 
 ```sh
-op run --env-file=.env.op -- bdown emails list
+BUTTONDOWN_API_KEY=$(op read "op://Private/Buttondown/credential") bdown emails get em_123
+```
+
+`op run` works too, but it masks secrets by piping the command's output through 1Password, so bdown no longer sees a terminal.
+`emails get` then prints plain Markdown instead of rendering it. Pass `--no-masking` for `get` and `edit`. bdown never prints the key.
+
+```sh
+op run --no-masking --env-file=.env.op -- bdown emails get em_123
 # .env.op: BUTTONDOWN_API_KEY=op://Private/Buttondown/credential
 ```
 
