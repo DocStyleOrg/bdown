@@ -34,4 +34,5 @@
 - Pushing a `v*` tag runs `.github/workflows/release.yml`. GoReleaser (`.goreleaser.yaml`) builds linux, darwin and windows binaries for amd64 and arm64, then publishes a GitHub release with checksums and a changelog.
   - `git tag v0.1.0 && git push origin v0.1.0`
   - Tags with a suffix such as `v0.2.0-rc.1` are marked as prereleases.
+  - GoReleaser also pushes a Homebrew cask to `DocStyleOrg/homebrew-tap` (`Casks/bdown.rb`). That needs the `HOMEBREW_TAP_TOKEN` repo secret, a fine-grained token with Contents read/write on the tap repo only. Never edit the cask by hand.
 - Use Conventional Commit prefixes (`feat:`, `fix:`, `docs:`, `chore:`, …). The changelog is grouped by them, and `docs:`, `test:` and `chore:` are left out.

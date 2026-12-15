@@ -45,6 +45,30 @@ changelog:
       - "^test:"
       - "^chore:"
 
+homebrew_casks:
+  - name: bdown
+    repository:
+      owner: DocStyleOrg
+      name: homebrew-tap
+      # GITHUB_TOKEN can't push to another repo; this one is scoped to the tap.
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Casks
+    homepage: https://github.com/DocStyleOrg/bdown
+    description: Manage a Buttondown newsletter from the terminal
+    license: MIT
+    commit_author:
+      name: goreleaserbot
+      email: bot@goreleaser.com
+    commit_msg_template: "bdown {{ .Tag }}"
+    hooks:
+      post:
+        # The binaries aren't notarized, so remove the quarantine flag or
+        # Gatekeeper will refuse to run them.
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/bdown"]
+          end
+
 release:
   draft: false
   prerelease: auto
