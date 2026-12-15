@@ -25,7 +25,7 @@ Usage:
 
 Commands:
   ping                              Check the API key works
-  emails      list|get|preview|create|update|test|publish|stats|delete
+  emails      list|get|preview|create|update|edit|test|publish|stats|delete
   subs        list|count|get|add|update|unsubscribe|delete
   tags        list|create|delete
 
@@ -57,6 +57,8 @@ type App struct {
 	Now    func() time.Time
 	// OutTerm reports whether Out is a terminal, and its width in columns.
 	OutTerm func() (width int, ok bool)
+	// Edit opens a file in the user's editor and returns when it is closed.
+	Edit func(path string) error
 
 	client *api.Client
 	ctx    context.Context
@@ -64,7 +66,7 @@ type App struct {
 
 // NewApp wires the real process environment.
 func NewApp() *App {
-	return &App{
+	a := &App{
 		Out:    os.Stdout,
 		Err:    os.Stderr,
 		In:     os.Stdin,
@@ -86,6 +88,8 @@ func NewApp() *App {
 			return w, true
 		},
 	}
+	a.Edit = a.runEditor
+	return a
 }
 
 // Run executes args (without the program name) and returns an exit code.
@@ -110,7 +114,8 @@ func (a *App) Run(ctx context.Context, args []string) int {
 			"get": a.emailsGet, "show": a.emailsGet,
 			"preview": a.emailsPreview,
 			"create":  a.emailsCreate, "new": a.emailsCreate,
-			"update": a.emailsUpdate, "edit": a.emailsUpdate,
+			"update":  a.emailsUpdate,
+			"edit":    a.emailsEdit,
 			"test":    a.emailsTest,
 			"publish": a.emailsPublish, "send": a.emailsPublish,
 			"stats": a.emailsStats, "analytics": a.emailsStats,

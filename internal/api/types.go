@@ -11,6 +11,7 @@ type Email struct {
 	Subject      string `json:"subject"`
 	Description  string `json:"description"`
 	Slug         string `json:"slug"`
+	CanonicalURL string `json:"canonical_url"`
 	Status       string `json:"status"`
 	Body         string `json:"body"`
 	PublishDate  string `json:"publish_date"`

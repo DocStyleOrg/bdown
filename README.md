@@ -55,6 +55,7 @@ bdown ping
 bdown emails list --status draft,scheduled
 bdown emails create post.md                      # always creates a draft
 bdown emails update em_123 post.md               # replace body + front matter fields
+bdown emails edit em_123                         # open in $EDITOR, review, confirm, save
 bdown emails test em_123 --to me@example.com     # test send, subscribers don't get it
 bdown emails publish em_123 --at "2026-12-20 09:00"   # local time; asks to confirm
 bdown emails publish em_123                      # send now; asks to confirm
@@ -99,6 +100,17 @@ Recognized keys are `subject` (or `title`), `description`, `slug` and `canonical
 Flags override front matter. Scheduling is deliberately **not** read from the file.
 Use `--schedule` or `publish --at`, so that creating or updating an email never sends it by accident.
 
+### Editing in your editor
+
+`bdown emails edit em_123` downloads the email as a Markdown file with front matter and opens it in `$VISUAL` or `$EDITOR` (`vi` by default, `notepad` on Windows).
+When you close the editor it lists what changed and asks before saving. Only changed fields are sent.
+
+- To clear a field, leave its value empty. Deleting the line leaves the field as it is.
+- Buttondown's format marker (`<!-- buttondown-editor-mode: ... -->`) is kept out of the file and put back when you save. To change the format, start the body with your own marker.
+- If the email changed on Buttondown while you were editing, nothing is saved.
+- If you decline, or saving fails, your edits stay in a temporary file and `bdown` prints the `emails update` command that applies them.
+- `edit` never schedules or sends, and it needs a terminal. In scripts, use `emails get --body` and `emails update`.
+
 ### Rendering
 
 On a terminal, `emails get` renders the body with Glamour. `emails preview FILE.md` renders a local file the same way before you create the email.
@@ -113,6 +125,7 @@ When output goes to a pipe or a file, `get` prints plain Markdown, and `preview`
 - `emails create` always makes a draft unless you pass `--schedule`.
 - These commands ask for confirmation:
   - `publish`
+  - `emails edit` (before saving)
   - `create --schedule`
   - `delete`
   - `unsubscribe`

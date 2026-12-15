@@ -43,14 +43,25 @@ func run(t *testing.T, f *fake, stdin string, tty bool, args ...string) (int, st
 	return runOpts(t, f, stdin, tty, opts{}, args...)
 }
 
+// runEdit is run with a fake editor for emails edit.
+func runEdit(t *testing.T, f *fake, stdin string, tty bool, edit func(path string) error, args ...string) (int, string, string) {
+	t.Helper()
+	return runOpts(t, f, stdin, tty, opts{edit: edit}, args...)
+}
+
 // opts adjusts the environment run gives the App.
 type opts struct {
-	env     map[string]string // added to the default environment
-	outTerm bool              // Out is a terminal
+	env     map[string]string       // added to the default environment
+	outTerm bool                    // Out is a terminal
+	edit    func(path string) error // fake editor; nil fails the test if opened
 }
 
 func runOpts(t *testing.T, f *fake, stdin string, tty bool, o opts, args ...string) (int, string, string) {
 	t.Helper()
+	edit := o.edit
+	if edit == nil {
+		edit = func(string) error { t.Fatal("editor opened unexpectedly"); return nil }
+	}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		c := call{Method: r.Method, Path: r.URL.Path, Query: r.URL.RawQuery, Header: r.Header}
 		_ = json.NewDecoder(r.Body).Decode(&c.Body)
@@ -82,6 +93,7 @@ func runOpts(t *testing.T, f *fake, stdin string, tty bool, o opts, args ...stri
 			}
 			return 0, false
 		},
+		Edit: edit,
 	}
 	code := app.Run(context.Background(), args)
 	return code, out.String(), errb.String()
