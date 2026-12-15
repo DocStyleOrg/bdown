@@ -265,7 +265,7 @@ func (a *App) runEditor(path string) error {
 	// full-screen editor drawing into that pipe garbles the terminal, so give
 	// it the controlling terminal itself when there is one.
 	if tty, err := openTTY(); err == nil {
-		defer tty.Close()
+		defer func() { _ = tty.Close() }()
 		cmd.Stdin, cmd.Stdout, cmd.Stderr = tty, tty, tty
 	}
 	if err := cmd.Run(); err != nil {
