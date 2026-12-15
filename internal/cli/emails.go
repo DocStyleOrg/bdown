@@ -61,9 +61,10 @@ func (a *App) emailsList(args []string) error {
 }
 
 func (a *App) emailsGet(args []string) error {
-	fs := a.flags("emails get", "bdown emails get ID [flags]")
+	fs := a.flags("emails get", "bdown emails get ID [flags]\n\nOn a terminal the body is rendered; --raw or a pipe gives Markdown.")
 	asJSON := fs.Bool("json", false, "print raw JSON")
-	bodyOnly := fs.Bool("body", false, "print only the body (Markdown)")
+	bodyOnly := fs.Bool("body", false, "print only the body (Markdown, never rendered)")
+	rawBody := fs.Bool("raw", false, "print the body as Markdown instead of rendering it on a terminal")
 	pos, err := parse(fs, args)
 	if err != nil {
 		return err
@@ -87,6 +88,14 @@ func (a *App) emailsGet(args []string) error {
 		return err
 	}
 	a.printEmail(e)
+	if _, tty := a.outTerm(); tty && !*rawBody {
+		out, err := a.renderMarkdown(e.Body, true)
+		if err != nil {
+			return err
+		}
+		_, err = io.WriteString(a.Out, out)
+		return err
+	}
 	fmt.Fprintln(a.Out)
 	fmt.Fprintln(a.Out, e.Body)
 	return nil

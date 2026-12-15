@@ -3,7 +3,7 @@
 [![CI](https://github.com/DocStyleOrg/bdown/actions/workflows/ci.yml/badge.svg)](https://github.com/DocStyleOrg/bdown/actions/workflows/ci.yml)
 
 A small CLI for managing a [Buttondown](https://buttondown.com) newsletter: emails, subscribers and tags.
-It's a single Go binary that uses only the standard library.
+It's a single Go binary. Its only dependency outside the standard library is [Glamour](https://github.com/charmbracelet/glamour), which renders Markdown in the terminal.
 
 ## Install
 
@@ -16,7 +16,7 @@ brew install docstyleorg/tap/bdown
 You can download a prebuilt binary for Linux, macOS or Windows from [Releases](https://github.com/DocStyleOrg/bdown/releases), or build it with Go:
 
 ```sh
-go install github.com/DocStyleOrg/bdown@latest
+go install github.com/DocStyleOrg/bdown@latest   # needs Go 1.26 or later
 # or, from this folder:
 make install
 ```
@@ -27,10 +27,17 @@ make install
 export BUTTONDOWN_API_KEY=...        # https://buttondown.com/keys
 ```
 
-With 1Password, keep the key out of your shell history and environment:
+With 1Password, read the key for each command so it stays out of your shell history and environment:
 
 ```sh
-op run --env-file=.env.op -- bdown emails list
+BUTTONDOWN_API_KEY=$(op read "op://Private/Buttondown/credential") bdown emails get em_123
+```
+
+`op run` works too, but it masks secrets by piping the command's output through 1Password, so bdown no longer sees a terminal.
+`emails get` then prints plain Markdown instead of rendering it. Pass `--no-masking` for `get` and `edit`. bdown never prints the key.
+
+```sh
+op run --no-masking --env-file=.env.op -- bdown emails get em_123
 # .env.op: BUTTONDOWN_API_KEY=op://Private/Buttondown/credential
 ```
 
@@ -53,7 +60,9 @@ bdown emails test em_123 --to me@example.com     # test send, subscribers don't 
 bdown emails publish em_123 --at "2026-12-20 09:00"   # local time; asks to confirm
 bdown emails publish em_123                      # send now; asks to confirm
 bdown emails stats em_123
+bdown emails get em_123                          # body rendered on a terminal (--raw for Markdown)
 bdown emails get em_123 --body > post.md
+bdown emails preview post.md                     # render a local draft; nothing is sent
 
 # Subscribers
 bdown subs list --type regular --tag beta --csv > subs.csv
@@ -101,6 +110,15 @@ When you close the editor it lists what changed and asks before saving. Only cha
 - If the email changed on Buttondown while you were editing, nothing is saved.
 - If you decline, or saving fails, your edits stay in a temporary file and `bdown` prints the `emails update` command that applies them.
 - `edit` never schedules or sends, and it needs a terminal. In scripts, use `emails get --body` and `emails update`.
+
+### Rendering
+
+On a terminal, `emails get` renders the body with Glamour. `emails preview FILE.md` renders a local file the same way before you create the email.
+When output goes to a pipe or a file, `get` prints plain Markdown, and `preview` prints plain text without color or escape codes.
+
+- `--raw` prints Markdown even on a terminal. `--body` always prints Markdown.
+- `GLAMOUR_STYLE` picks a style: `dark` (the default), `light`, `dracula`, `tokyo-night`, `pink`, `ascii`, `notty` or a path to a JSON style file.
+- `NO_COLOR` turns colors off.
 
 ## Safety
 

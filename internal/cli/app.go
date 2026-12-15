@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/DocStyleOrg/bdown/internal/api"
+	"golang.org/x/term"
 )
 
 const usage = `bdown — manage a Buttondown newsletter from the terminal
@@ -24,7 +25,7 @@ Usage:
 
 Commands:
   ping                              Check the API key works
-  emails      list|get|create|update|edit|test|publish|stats|delete
+  emails      list|get|preview|create|update|edit|test|publish|stats|delete
   subs        list|count|get|add|update|unsubscribe|delete
   tags        list|create|delete
 
@@ -54,6 +55,8 @@ type App struct {
 	Getenv func(string) string
 	IsTTY  func() bool
 	Now    func() time.Time
+	// OutTerm reports whether Out is a terminal, and its width in columns.
+	OutTerm func() (width int, ok bool)
 	// Edit opens a file in the user's editor and returns when it is closed.
 	Edit func(path string) error
 
@@ -73,6 +76,17 @@ func NewApp() *App {
 			return err == nil && fi.Mode()&os.ModeCharDevice != 0
 		},
 		Now: time.Now,
+		OutTerm: func() (int, bool) {
+			fd := int(os.Stdout.Fd())
+			if !term.IsTerminal(fd) {
+				return 0, false
+			}
+			w, _, err := term.GetSize(fd)
+			if err != nil {
+				return 0, true
+			}
+			return w, true
+		},
 	}
 	a.Edit = a.runEditor
 	return a
@@ -98,7 +112,8 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		err = a.dispatch("emails", args[1:], map[string]func([]string) error{
 			"list": a.emailsList, "ls": a.emailsList,
 			"get": a.emailsGet, "show": a.emailsGet,
-			"create": a.emailsCreate, "new": a.emailsCreate,
+			"preview": a.emailsPreview,
+			"create":  a.emailsCreate, "new": a.emailsCreate,
 			"update":  a.emailsUpdate,
 			"edit":    a.emailsEdit,
 			"test":    a.emailsTest,

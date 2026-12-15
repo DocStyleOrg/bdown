@@ -4,7 +4,7 @@
 
 ## Ground rules
 
-- **Standard library only.** Don't add third-party dependencies to `go.mod` without asking first.
+- **Standard library first.** The approved dependencies are `charm.land/glamour/v2` (Markdown rendering) and what it brings in, plus `golang.org/x/term` and `github.com/charmbracelet/x/ansi`. Keep them in `internal/cli/render.go` and `App.OutTerm`. Don't add other third-party dependencies to `go.mod` without asking first.
 - Module path is `github.com/DocStyleOrg/bdown`. The Go version comes from `go.mod`, and CI reads it from there.
 - Run `make check` before committing (gofmt, `go vet`, `go test -race`). CI runs the same steps plus golangci-lint.
 
